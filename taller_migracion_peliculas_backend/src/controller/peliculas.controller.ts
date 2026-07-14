@@ -94,7 +94,7 @@ export const registrarPelicula = async (req: Request, res: Response) => {
     if (!archivo) {
 
         res.status(400).json({
-            error:"Debe seleccionar una imagen"
+            error: "Debe seleccionar una imagen"
         });
 
         return;
@@ -122,18 +122,26 @@ export const registrarPelicula = async (req: Request, res: Response) => {
         });
 
 
-        res.status(201).json(nuevaPelicula);
+        res.status(201).json({
+            mensaje: "Película creada correctamente",
+            pelicula: {
+                id: nuevaPelicula.id,
+                titulo: nuevaPelicula.titulo,
+                director: nuevaPelicula.director,
+                mime_type: nuevaPelicula.mime_type
+            }
+        });
 
 
 
-    } catch(error) {
+    } catch (error) {
 
 
         console.error(error);
 
 
         res.status(500).json({
-            error:"Error al registrar pelicula"
+            error: "Error al registrar pelicula"
         });
 
     }
@@ -157,18 +165,18 @@ export const editarPelicula = async (req: Request, res: Response) => {
 
         const peliculaActual = await prisma.peliculas.findUnique({
 
-            where:{
-                id:Number(id)
+            where: {
+                id: Number(id)
             }
 
         });
 
 
 
-        if(!peliculaActual){
+        if (!peliculaActual) {
 
             res.status(404).json({
-                error:"Pelicula no encontrada"
+                error: "Pelicula no encontrada"
             });
 
             return;
@@ -177,54 +185,58 @@ export const editarPelicula = async (req: Request, res: Response) => {
 
 
         const peliculaActualizada =
-        await prisma.peliculas.update({
+            await prisma.peliculas.update({
 
-            where:{
-                id:Number(id)
-            },
-
-
-            data:{
+                where: {
+                    id: Number(id)
+                },
 
 
-                titulo,
-
-                director,
+                data: {
 
 
-                foto: archivo
-                ? Uint8Array.from(archivo.buffer)
-                : peliculaActual.foto,
+                    titulo,
+
+                    director,
 
 
-                mime_type: archivo
-                ? archivo.mimetype
-                : peliculaActual.mime_type
+                    foto: archivo
+                        ? Uint8Array.from(archivo.buffer)
+                        : peliculaActual.foto,
 
-            }
 
-        });
+                    mime_type: archivo
+                        ? archivo.mimetype
+                        : peliculaActual.mime_type
+
+                }
+
+            });
 
 
 
         res.json({
 
-            mensaje:"Pelicula actualizada correctamente",
+            mensaje: "Pelicula actualizada correctamente",
 
-            pelicula: peliculaActualizada
+            pelicula: {
+                id: peliculaActualizada.id,
+                titulo: peliculaActualizada.titulo,
+                director: peliculaActualizada.director,
+                mime_type: peliculaActualizada.mime_type
+            }
 
         });
 
 
-
-    }catch(error){
+    } catch (error) {
 
 
         console.error(error);
 
 
         res.status(500).json({
-            error:"Error al editar pelicula"
+            error: "Error al editar pelicula"
         });
 
     }
@@ -244,18 +256,18 @@ export const eliminarPelicula = async (req: Request, res: Response) => {
 
         const pelicula = await prisma.peliculas.findUnique({
 
-            where:{
-                id:Number(id)
+            where: {
+                id: Number(id)
             }
 
         });
 
 
 
-        if(!pelicula){
+        if (!pelicula) {
 
             res.status(404).json({
-                error:"Pelicula no encontrada"
+                error: "Pelicula no encontrada"
             });
 
             return;
@@ -266,8 +278,8 @@ export const eliminarPelicula = async (req: Request, res: Response) => {
 
         await prisma.peliculas.delete({
 
-            where:{
-                id:Number(id)
+            where: {
+                id: Number(id)
             }
 
         });
@@ -276,13 +288,13 @@ export const eliminarPelicula = async (req: Request, res: Response) => {
 
         res.status(200).json({
 
-            mensaje:"Pelicula eliminada correctamente"
+            mensaje: "Pelicula eliminada correctamente"
 
         });
 
 
 
-    }catch(error){
+    } catch (error) {
 
 
         console.error(error);
@@ -290,7 +302,7 @@ export const eliminarPelicula = async (req: Request, res: Response) => {
 
         res.status(500).json({
 
-            error:"Error al eliminar pelicula"
+            error: "Error al eliminar pelicula"
 
         });
 
